@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>farmer's market</title>
+  <meta name="description" content="A simple agricultural marketplace demo: browse crops, see vendors, place requests." />
+  <style>
+    :root{--accent:#2b9348;--muted:#6b7280;--card:#ffffff;--bg:#f6f7f9;font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;color:#0f172a}
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);line-height:1.45}
+    .container{max-width:1100px;margin:36px auto;padding:0 18px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{width:52px;height:52px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#76c893);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    nav a{margin-left:18px;color:var(--muted);text-decoration:none}
+    .hero{background:linear-gradient(180deg,rgba(43,147,72,0.06),transparent);padding:22px;border-radius:12px;display:flex;gap:20px;align-items:center}
+    .hero-left{flex:1}
+    .hero h1{margin:0 0 8px;font-size:26px}
+    .hero p{margin:0;color:var(--muted)}
+    .search{margin-top:16px;display:flex;gap:8px}
+    .search input, .search select{padding:10px 12px;border-radius:8px;border:1px solid #e6e9ef;background:white;flex:1}
+    .btn{background:var(--accent);color:white;padding:10px 14px;border-radius:8px;border:0;cursor:pointer}
+    .grid{display:grid;grid-template-columns:1fr 320px;gap:18px;margin-top:18px}
+    .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 6px 18px rgba(11,20,35,0.06)}
+    .list{display:grid;gap:12px}
+    .product{display:flex;gap:12px;align-items:center;padding:10px;border-radius:8px;border:1px solid #f0f2f5}
+    .product img{width:86px;height:60px;object-fit:cover;border-radius:6px}
+    .product .meta{flex:1}
+    .product .meta h4{margin:0 0 6px;font-size:16px}
+    .product .meta p{margin:0;color:var(--muted);font-size:13px}
+    .product .price{font-weight:700}
+    aside .filters h3{margin:0 0 10px}
+    .chip{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #e6e9ef;margin:6px 6px 0 0;font-size:13px;color:var(--muted)}
+    .vendor{display:flex;align-items:center;gap:12px}
+    .avatar{width:46px;height:46px;border-radius:8px;background:#eef7ee;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:700}
+    @media (max-width:880px){.grid{grid-template-columns:1fr}.hero{flex-direction:column;align-items:flex-start}.search{flex-direction:column}.brand{gap:8px}.logo{width:44px;height:44px}}
+    footer{margin:28px 0 60px;color:var(--muted);text-align:center}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="logo">A</div>
+        <div>
+          <div style="font-weight:700">AgroBazaar</div>
+          <div style="font-size:12px;color:var(--muted)">Connect farmers · buyers · markets</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#">Home</a>
+        <a href="#listings">Listings</a>
+        <a href="#vendors">Vendors</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </header>
+
+    <section class="hero card">
+      <div class="hero-left">
+        <h1>Real-time agricultural marketplace</h1>
+        <p>Browse fresh produce, compare prices, and message local vendors. Built as a lightweight demo you can expand.</p>
+        <div class="search" role="search">
+          <input id="q" placeholder="Search crops, e.g. wheat, mango, potatoes" />
+          <select id="cat">
+            <option value="">All categories</option>
+            <option>Grains</option>
+            <option>Fruits</option>
+            <option>Vegetables</option>
+            <option>Seeds & Inputs</option>
+          </select>
+          <button class="btn" onclick="applyFilters()">Search</button>
+        </div>
+      </div>
+      <div style="width:320px;text-align:right">
+        <img src="https://images.unsplash.com/photo-1606788075761-6211dc2ed1ec" alt="Farm Market" style="max-width:100%;border-radius:8px"/>
+      </div>
+    </section>
+
+    <div class="grid">
+      <main>
+        <section id="listings" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+            <h2 style="margin:0">Latest Listings</h2>
+            <div style="color:var(--muted);font-size:13px">Showing <span id="count">6</span> items</div>
+          </div>
+          <div class="list" id="products"></div>
+        </section>
+      </main>
+      <aside>
+        <div class="card filters">
+          <h3>Quick filters</h3>
+          <div>
+            <span class="chip" onclick="filterBy('Fruits')">Fruits</span>
+            <span class="chip" onclick="filterBy('Vegetables')">Vegetables</span>
+            <span class="chip" onclick="filterBy('Grains')">Grains</span>
+            <span class="chip" onclick="filterBy('Seeds & Inputs')">Seeds & Inputs</span>
+          </div>
+          <hr style="margin:12px 0;border:none;border-top:1px solid #f0f2f5"/>
+          <h3>Price range</h3>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="minp" placeholder="Min/kg" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef" />
+            <input id="maxp" placeholder="Max/kg" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6e9ef" />
+          </div>
+          <button class="btn" style="margin-top:10px;width:100%" onclick="applyFilters()">Apply</button>
+        </div>
+      </aside>
+    </div>
+
+    <footer>
+      © <span id="year"></span> AgroBazaar — Demo agricultural marketplace · Built for learning
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLE = [
+      {id:1,title:'Mango (Kesar)',cat:'Fruits',vendor:'Fresh Mart Farms',price:80,unit:'kg',img:'https://picsum.photos/seed/mango/400/300'},
+      {id:2,title:'Dragon Fruit (Premium)',cat:'Fruits',vendor:'Exotic Farms',price:450,unit:'kg',img:'https://images.unsplash.com/photo-1588472432706-1f0d3a4a21d7'},
+      {id:3,title:'Potatoes (New)',cat:'Vegetables',vendor:'Kisan Store',price:18,unit:'kg',img:'https://picsum.photos/seed/potato/400/300'},
+      {id:4,title:'Wheat (A Grade)',cat:'Grains',vendor:'AgroCorp',price:2200,unit:'quintal',img:'https://picsum.photos/seed/wheat/400/300'},
+      {id:5,title:'Tomato (Fresh)',cat:'Vegetables',vendor:'Fresh Mart Farms',price:30,unit:'kg',img:'https://picsum.photos/seed/tomato/400/300'}
+    ];
+
+    function formatPrice(p,unit){
+      return unit==='kg' ? '₹'+p+' / kg' : '₹'+p+' / '+unit;
+    }
+    function render(list){
+      const wrap = document.getElementById('products'); wrap.innerHTML='';
+      list.forEach(p=>{
+        const el = document.createElement('div'); el.className='product';
+        el.innerHTML = `
+          <img src="${p.img}" alt="${p.title}"/>
+          <div class="meta">
+            <h4>${p.title}</h4>
+            <p>${p.cat} · ${p.vendor}</p>
+          </div>
+          <div style="text-align:right">
+            <div class="price">${formatPrice(p.price,p.unit)}</div>
+          </div>`;
+        wrap.appendChild(el);
+      });
+      document.getElementById('count').textContent = list.length;
+    }
+    function applyFilters(){
+      const q = document.getElementById('q').value.toLowerCase().trim();
+      const cat = document.getElementById('cat').value;
+      const minp = parseFloat(document.getElementById('minp').value) || -Infinity;
+      const maxp = parseFloat(document.getElementById('maxp').value) || Infinity;
+      const filtered = SAMPLE.filter(s=>{
+        if(cat && s.cat!==cat) return false;
+        if(q && !(s.title.toLowerCase().includes(q) || s.vendor.toLowerCase().includes(q) || s.cat.toLowerCase().includes(q))) return false;
+        if(!(s.price>=minp && s.price<=maxp)) return false;
+        return true;
+      });
+      render(filtered);
+    }
+    function filterBy(cat){document.getElementById('cat').value = cat;applyFilters();}
+    document.getElementById('year').textContent = new Date().getFullYear();
+    render(SAMPLE);
+  </script>
+</body>
+</html>
